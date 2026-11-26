@@ -377,7 +377,7 @@ Config lives next to each compose file. Bind-mounted data directories and all se
 | openGym | `opengym/.env` | `WEB_PORT`, `RP_ID`, `ORIGIN`, `FIRST_USER_ADMIN`, `INVITE_ONLY` |
 | Grocy | `grocy/.env` | `GROCY_PORT`, `PUID`/`PGID` |
 | Navidrome | `navidrome/.env` | `ND_PORT`, `MUSIC_PATH`, `ND_UID`/`ND_GID` |
-| Minecraft | `minecraft/.env` | Image tag, port/bind, `MC_EULA`, `MC_VERSION`, `MC_TYPE`, `MC_MEMORY`, whitelist |
+| Minecraft | `minecraft/.env` | Image tag, port/bind, `MC_EULA`, `MC_VERSION`, `MC_TYPE`, `MC_MEMORY`, `MC_PAUSE_WHEN_EMPTY_SECONDS`, whitelist |
 | code-server | `vscodeserver/.env` | `PUID`, `PGID`, `TZ`, `CODE_SERVER_PASSWORD` |
 | Vaultwarden | `vaultwarden/.env` | `DOMAIN`, ports, `ADMIN_TOKEN`, `SIGNUPS_ALLOWED` |
 | Vault | `vault/config/vault.hcl`, `vault/init/vault-init.sh` | Root token via `VAULT_ROOT_TOKEN` |
@@ -455,7 +455,7 @@ homelab/
 - **Missing bind-mount source files** are auto-created by Docker as **directories** (seen with `postgres-lab-db/init-db.sh`). Replace them with real files.
 - **`(unhealthy)` after long uptime** is often the `runc` exec bug (`fork/exec /proc/self/fd/6`), not an application failure — a host reboot clears it.
 - **Bind-mount ownership under DockHand.** Docker creates missing bind-mount directories as `root`; for containers that run as another UID (Syncthing and Minecraft → 1000), `chown` them on the host inside DockHand's working copy.
-- **Minecraft is private by default.** Port `25565` is bound to `0.0.0.0`, but the host firewall / Tailscale decides who can reach it. The server enforces Mojang auth plus a whitelist — add player names to `MC_WHITELIST`, or explicitly set `MC_ENABLE_WHITELIST=FALSE` if you deliberately want an open server. RCON stays container-internal.
+- **Minecraft is private by default.** Port `25565` is bound to `0.0.0.0`, but the host firewall / Tailscale decides who can reach it. The server enforces Mojang auth plus a whitelist — add player names to `MC_WHITELIST`, or explicitly set `MC_ENABLE_WHITELIST=FALSE` if you deliberately want an open server. RCON stays container-internal. It auto-pauses after `MC_PAUSE_WHEN_EMPTY_SECONDS` (default 300s) and wakes on a join or status ping.
 - **Backups.** Restic covers `/home/game`, this repo, `/etc` and `/var/lib/docker/volumes`, but **not yet `/var/data`**, so migrated stacks are not backed up. Paths in `restic/config/restic-exclude.txt` are excluded paths in `restic/config/restic-exclude.txt`. Test a restore periodically — an untested backup is only a hope.
 
 ## Roadmap
