@@ -1,7 +1,7 @@
 services:
   homeassistant:
     container_name: homeassistant
-    image: ghcr.io/home-assistant/home-assistant:${HOMEASSISTANT_VERSION:-2026.10.4}
+    image: ghcr.io/home-assistant/home-assistant:${HOMEASSISTANT_VERSION:-2026.11.3}
     volumes:
       - /var/data/homeassistant:/config
       - /etc/localtime:/etc/localtime:ro
