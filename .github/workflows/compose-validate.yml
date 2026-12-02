@@ -18,4 +18,4 @@ jobs:
       # Deliberately no `docker network create homelab_net`: `config -q` must
       # pass on a fresh host without external networks existing.
       - name: docker compose config -q for every stack
-        run: scripts/validate-compose.sh
+        run: bash scripts/validate-compose.sh
