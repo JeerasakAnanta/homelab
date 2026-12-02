@@ -27,8 +27,9 @@ services:
       retries: 3
 
     networks:
-      - homelab
+      - homelab_net
 
 networks:
-  homelab:
-    driver: bridge
+  homelab_net:
+    external: true
+    name: homelab_net

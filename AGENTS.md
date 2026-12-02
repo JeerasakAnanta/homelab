@@ -9,7 +9,7 @@ Skill: `homelab-ops` (`.agents/skills/homelab-ops/`, symlinked to `.claude/skill
 - Start a service: `cd <service> && docker compose up -d`
 - Validate without starting: `cd <service> && docker compose config -q`
 - Validate every stack at once: `scripts/validate-compose.sh` (CI runs it too; read-only, needs no networks or real `.env`).
-- External network `homelab_net` is required by postgres, nginx, nginx-proxy-manager, coolify (`external: true`) and joined by authentik. Create it on a new host: `docker network create homelab_net || true`.
+- External network `homelab_net` is required by postgres, nginx, nginx-proxy-manager, coolify, homepage, kuma (`external: true`) and joined by authentik. Create it on a new host: `docker network create homelab_net || true`.
 - Compose filename: always `docker-compose.yaml` (`.yml` unified in 2026-08; the last `compose.yaml` files in dozzle, nginx and vaultwarden were renamed in 2026-11).
 - Any stack with a `.env.example` needs `cp .env.example .env` first (`ls */.env.example` lists them). Stacks without one use inline env vars in the compose file.
 - Postgres mounts `init-db.sh` into `/docker-entrypoint-initdb.d`; edits only take effect on first volume init, not restart.

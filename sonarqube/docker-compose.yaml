@@ -19,7 +19,7 @@ services:
       - /var/data/sonarqube/logs:/opt/sonarqube/logs
       - /var/data/sonarqube/temp:/opt/sonarqube/temp
     networks:
-      - sonarnet
+      - sonar_net
     ulimits:
       nofile:
         soft: 65536
@@ -37,7 +37,7 @@ services:
     volumes:
       - /var/data/sonarqube/postgresql:/var/lib/postgresql/data
     networks:
-      - sonarnet
+      - sonar_net
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${SONAR_USER} -d sonarqube"]
       interval: 10s
@@ -47,5 +47,5 @@ services:
     restart: unless-stopped
 
 networks:
-  sonarnet:
+  sonar_net:
     driver: bridge

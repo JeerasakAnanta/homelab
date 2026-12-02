@@ -117,7 +117,7 @@ graph LR
     Tailnet --> Minecraft
 ```
 
-> **Network note.** Each stack defines its **own** bridge network (`proxy`, `homelab`, `llm_net`, `seaweed_net`, `sonarnet`, `jenkins_network`, `dagster_net`, `prefect_net`, `kafka_net`, `loki_net`, `alertmanager_net`, `jaeger_net`, `vault_net`, `restic_net`) and a few share the external network `homelab_net`. There is no shared convention — check the target compose file before wiring services together.
+> **Network note.** `homelab_net` (external, create once) is the shared network for stacks that must reach each other (postgres, nginx, nginx-proxy-manager, coolify, authentik, homepage, kuma). Every other stack keeps its own isolated `<stack>_net` bridge (`proxy_net`, `llm_net`, `seaweed_net`, `sonar_net`, `jenkins_net`, `dagster_net`, `prefect_net`, `kafka_net`, `loki_net`, `alertmanager_net`, `jaeger_net`, `vault_net`, `restic_net`, `authentik_net`). Check the target compose file before wiring services together. Uptime Kuma still also joins the old `homelab` network during migration (#5) and will drop it later.
 
 ## Service Catalog
 
@@ -214,7 +214,7 @@ Every service links to its directory. Hostnames use the `jeerasakananta.dev` dom
 
 | Service | Purpose | Port | Notes |
 |---------|---------|------|-------|
-| [Traefik](traefik/) | Reverse proxy with Let's Encrypt | `80`, `443`, `8080` | Network `proxy`; `acme.json` must be `chmod 600` |
+| [Traefik](traefik/) | Reverse proxy with Let's Encrypt | `80`, `443`, `8080` | Network `proxy_net`; `acme.json` must be `chmod 600` |
 | [Nginx](nginx/) | TLS-terminating web server | `80`, `443` | Network `homelab_net` |
 
 **Traefik routing pattern.** Proxied services use path-prefix routing on a single hostname. [coolify/docker-compose.yaml](coolify/docker-compose.yaml) is the reference:
@@ -233,19 +233,19 @@ labels:
 
 | Service | Host port | Container port | Network |
 |---------|-----------|----------------|---------|
-| Traefik | 80, 443, 8080 | 80, 443, 8080 | `proxy` |
+| Traefik | 80, 443, 8080 | 80, 443, 8080 | `proxy_net` |
 | Nginx | 80, 443 | 80, 443 | `homelab_net` |
 | Nginx Proxy Manager | 80, 81, 443 | 80, 81, 443 | `homelab_net` |
-| Glance | 8080 | 8080 | `homelab` |
+| Glance | 8080 | 8080 | — |
 | Dozzle | 8080 | 8080 | — |
 | Open WebUI | 8080 | 8080 | — |
 | SeaweedFS Volume | 8080 | 8080 | `seaweed_net` |
 | Grafana | 3080 | 3000 | — |
-| Homepage | 3030 | 3000 | `homelab` |
+| Homepage | 3030 | 3000 | `homelab_net` |
 | Excalidraw | 3000 | 80 | — |
 | Minecraft | 25565 | 25565 | — |
 | Dagster | 3070 | 3000 | `dagster_net` |
-| Uptime Kuma | 3001 | 3001 | `homelab` |
+| Uptime Kuma | 3001 | 3001 | `homelab` (deprecated alias), `homelab_net` |
 | Netdata | 19999 | 19999 | host |
 | Prometheus | 9090 | 9090 | — |
 | Loki / Promtail | 3100 / 9080 | 3100 / 9080 | `loki_net` |
@@ -257,10 +257,10 @@ labels:
 | Grocy | `${GROCY_PORT:-9283}` | 80 | — |
 | Homarr (`harbor/`) | 7575 | 7575 | — |
 | Dockge | 5001 | 5001 | — |
-| Jenkins | 8888, 50000 | 8080, 50000 | `jenkins_network` |
+| Jenkins | 8888, 50000 | 8080, 50000 | `jenkins_net` |
 | JupyterLab | 8888 | 8888 | — |
 | SeaweedFS Filer | 8888 | 8888 | `seaweed_net` |
-| SonarQube | 9000 | 9000 | `sonarnet` |
+| SonarQube | 9000 | 9000 | `sonar_net` |
 | n8n | 5678 | 5678 | — |
 | Prefect | 4200 | 4200 | `prefect_net` |
 | Kafka / Redpanda Console | 9092 / 8085 | 9092 / 8080 | `kafka_net` |
@@ -298,8 +298,7 @@ git clone https://github.com/JeerasakAnanta/homelab.git
 cd homelab
 
 # External networks shared by a few stacks (create once; `|| true` makes re-runs safe)
-# homelab_net is required (external: true) by postgres, nginx, nginx-proxy-manager and coolify
-docker network create proxy || true
+# homelab_net is required (external: true) by postgres, nginx, nginx-proxy-manager, coolify, homepage and kuma
 docker network create homelab_net || true
 ```
 
