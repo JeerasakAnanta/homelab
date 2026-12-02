@@ -6,7 +6,7 @@ set -eu
 
 echo "=== Starting backup at $(date) ==="
 
-# Define backup paths (must match docker-compose volumes)
+# Define backup paths (must match the Compose volumes)
 BACKUP_PATHS="/data/home-game /data/homelab /data/etc /data/docker-volumes"
 
 # Run backup

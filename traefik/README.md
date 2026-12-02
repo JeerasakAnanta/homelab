@@ -14,7 +14,7 @@ Traefik is a modern HTTP reverse proxy and load balancer that makes deploying mi
 
 3. Start Traefik:
    ```bash
-   docker-compose up -d
+   docker compose up -d
    ```
 
 ## Access
@@ -29,7 +29,7 @@ Traefik is a modern HTTP reverse proxy and load balancer that makes deploying mi
 
 ## Adding Services
 
-To add a service to Traefik, add these labels to your docker-compose service:
+To add a service to Traefik, add these labels to your Compose service:
 
 ```yaml
 labels:

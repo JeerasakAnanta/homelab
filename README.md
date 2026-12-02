@@ -314,7 +314,7 @@ docker compose up -d
 
 Every stack uses `docker-compose.yaml`, so `docker compose up -d` from the service directory is enough.
 
-**Suggested start order:** `traefik` → `postgres` → monitoring (`prometheus`, `grafana`, `loki`, `alertmanager`, `kuma`, `beszel`) → everything else. Stacks that ship an `.env.example` to copy: `airflow`, `alertmanager`, `authentik`, `backrest`, `beszel`, `dagster`, `dozzle`, `glance`, `grocy`, `homepage`, `kafka`, `kuma`, `minecraft`, `mongodb`, `n8n`, `navidrome`, `opengym`, `postgres`, `prefect`, `restic`, `seaweedfs`, `sonarqube`, `syncthing`, `vault`. Others (`grafana`, `vaultwarden`, `vscodeserver`, `jupyterlab`, `harbor`) read variables from inline compose env or a hand-written `.env` — see their compose file.
+**Suggested start order:** `traefik` → `postgres` → monitoring (`prometheus`, `grafana`, `loki`, `alertmanager`, `kuma`, `beszel`) → everything else. Any stack with a `.env.example` needs it copied to `.env` first (`ls */.env.example` lists them). Stacks without one read variables from inline compose env or a hand-written `.env` — see their compose file.
 
 ### Per-stack setup notes
 
