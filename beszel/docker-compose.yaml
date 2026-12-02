@@ -7,7 +7,7 @@ services:
       - "0.0.0.0:${BESZEL_PORT:-8090}:8090"
     volumes:
       - /var/data/beszel:/beszel_data
-      - beszel_socket:/beszel_socket
+      - beszel-socket:/beszel_socket
     security_opt:
       - no-new-privileges:true
     deploy:
@@ -38,7 +38,7 @@ services:
     depends_on:
       - beszel
     volumes:
-      - beszel_socket:/beszel_socket
+      - beszel-socket:/beszel_socket
       - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       LISTEN: /beszel_socket/beszel.sock
@@ -52,4 +52,4 @@ services:
         max-file: "3"
 
 volumes:
-  beszel_socket:
+  beszel-socket:

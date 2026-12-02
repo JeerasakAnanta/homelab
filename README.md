@@ -140,7 +140,7 @@ Every service links to its directory. Hostnames use the `jeerasakananta.dev` dom
 | [Jaeger](jaeger/) | Distributed tracing | `16686`, `4317/4318` | Badger storage; OTLP endpoint `http://jaeger:4318/v1/traces` |
 | [Log Generator](log-generator/) | Fake logs for testing pipelines | — | No ports; 5 MB × 2 log rotation |
 
-> **Beszel hub/agent.** `beszel/docker-compose.yaml` shares a `beszel_socket` volume between hub and agent. When registering this host in the hub UI, set **Host / IP** to the socket path `/beszel_socket/beszel.sock` — not an IP or `localhost`.
+> **Beszel hub/agent.** `beszel/docker-compose.yaml` shares a `beszel-socket` volume (mounted at `/beszel_socket` in both containers) between hub and agent. When registering this host in the hub UI, set **Host / IP** to the socket path `/beszel_socket/beszel.sock` — not an IP or `localhost`.
 
 ### Platform & CI/CD
 
