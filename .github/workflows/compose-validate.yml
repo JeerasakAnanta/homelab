@@ -1,0 +1,21 @@
+name: Validate Compose files
+
+on:
+  push:
+    branches: [main]
+    paths: ['**/docker-compose.y*ml', '**/compose.y*ml', '**/.env.example', 'scripts/validate-compose.sh']
+  pull_request:
+    paths: ['**/docker-compose.y*ml', '**/compose.y*ml', '**/.env.example', 'scripts/validate-compose.sh']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Deliberately no `docker network create homelab_net`: `config -q` must
+      # pass on a fresh host without external networks existing.
+      - name: docker compose config -q for every stack
+        run: scripts/validate-compose.sh
