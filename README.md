@@ -297,9 +297,10 @@ labels:
 git clone https://github.com/JeerasakAnanta/homelab.git
 cd homelab
 
-# External networks shared by a few stacks (create once)
-docker network create proxy
-docker network create homelab_net
+# External networks shared by a few stacks (create once; `|| true` makes re-runs safe)
+# homelab_net is required (external: true) by postgres, nginx, nginx-proxy-manager and coolify
+docker network create proxy || true
+docker network create homelab_net || true
 ```
 
 Start any stack on its own:
@@ -477,6 +478,6 @@ Gaps identified in the last review, roughly in priority order:
   1. the new `<service>/docker-compose.yaml` and `.env.example`, with a pinned image version
   2. this README (service catalog, architecture diagram, ports table, configuration table)
   3. `.gitignore` (data directories and secrets for the stack)
-- **Validate before pushing:** `cd <service> && docker compose config -q`.
+- **Validate before pushing:** `cd <service> && docker compose config -q`, or run `scripts/validate-compose.sh` for every stack (also run by CI on each PR; it needs no external networks).
 - **Never commit** `.env`, `*.pem`, `*.key`, `traefik/acme.json`, or bind-mounted data (`vaultwarden/vw-data`, `homeassistant/config`, `sonarqube/data/`, `seaweedfs/s3.json`, …).
 - **Issues and specs** live as GitHub issues in `JeerasakAnanta/homelab` (see `docs/agents/issue-tracker.md`).
