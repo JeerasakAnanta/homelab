@@ -9,7 +9,7 @@ Skill: `homelab-ops` (`.agents/skills/homelab-ops/`, symlinked to `.claude/skill
 - Start a service: `cd <service> && docker compose up -d`
 - Validate without starting: `cd <service> && docker compose config -q`
 - Compose filename: always `docker-compose.yaml` (`.yml` unified in 2026-08; the last `compose.yaml` files in dozzle, nginx and vaultwarden were renamed in 2026-11).
-- `.env.example` exists for `airflow/`, `beszel/`, `dagster/`, `homepage/`, `kafka/`, `n8n/`, `prefect/`, `seaweedfs/`, `sonarqube/` — copy to `.env` first. Other stacks use inline env vars in the compose file.
+- Any stack with a `.env.example` needs `cp .env.example .env` first (`ls */.env.example` lists them). Stacks without one use inline env vars in the compose file.
 - Postgres mounts `init-db.sh` into `/docker-entrypoint-initdb.d`; edits only take effect on first volume init, not restart.
 
 ## Live operations (ssh homelab)
