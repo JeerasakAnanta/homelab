@@ -26,7 +26,7 @@ Skill: `homelab-ops` (`.agents/skills/homelab-ops/`, symlinked to `.claude/skill
 
 ## Architecture gotchas
 
-- **No shared network convention.** Each stack defines its own bridge network (`proxy`, `homelab`, `llm_net`, `seaweed_net`, `sonarnet`, `jenkins_network`, external `homelab_net`), and several declare none. Check the actual `networks:` block before wiring a new service to Traefik or another stack; don't silently unify.
+- **Network naming** (see `docs/adr/0001-network-and-volume-naming.md`): shared stacks join external `homelab_net`; every other stack keeps its own project-scoped `<stack>_net`. Kuma still also joins the deprecated `homelab` alias during migration. Check the actual `networks:` block before wiring a service to Traefik or another stack.
 - Traefik routing: labels live in each service's own compose file — path-prefix on `api-homelab.jeerasakananta.dev` with a stripprefix middleware (see `coolify/docker-compose.yaml`).
 - Default ports overlap (8080: n8n, Open WebUI, SeaweedFS volume, dozzle localhost). Check the target compose file before running two services together.
 
