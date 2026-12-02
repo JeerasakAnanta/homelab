@@ -10,10 +10,15 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - homelab
+      - homelab_net
 networks:
+  # Deprecated alias kept during migration (#5); remove once nothing else attaches to `homelab`.
   homelab:
     name: homelab
     driver: bridge
+  homelab_net:
+    external: true
+    name: homelab_net
 x-dockge:
   urls:
     - https://kuma.jeerasakananta.dev

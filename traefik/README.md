@@ -39,17 +39,17 @@ labels:
   - "traefik.http.routers.myservice.tls.certresolver=letsencrypt"
   - "traefik.http.services.myservice.loadbalancer.server.port=8080"
 networks:
-  - proxy
+  - proxy_net
 ```
 
-Make sure the service is on the `proxy` network:
+Make sure the service is on the `proxy_net` network:
 
 ```yaml
 networks:
-  proxy:
+  proxy_net:
     external: true
 ```
 
 ## Network
 
-All services using Traefik should be connected to the `proxy` network. The network is created automatically when starting Traefik.
+All services using Traefik should be connected to the `proxy_net` network. The network is created automatically when starting Traefik.

@@ -12,6 +12,3 @@ services:
       - ./config:/app/config
       - ./assets:/app/assets
       - /var/run/docker.sock:/var/run/docker.sock:ro
-networks:
-  homelab:
-    driver: bridge
