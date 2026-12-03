@@ -29,7 +29,9 @@ services:
       # Private by default: only the names in MC_WHITELIST may join.
       ENABLE_WHITELIST: ${MC_ENABLE_WHITELIST:-TRUE}
       WHITELIST: ${MC_WHITELIST:-}
-      # RCON stays internal on 25575 (never published to the host).
+      # RCON stays internal on 25575 (never published to the host). The image's
+      # default password is public knowledge, so require one from .env.
+      RCON_PASSWORD: ${MC_RCON_PASSWORD:?set MC_RCON_PASSWORD}
       TZ: ${TZ:-Asia/Bangkok}
 
     volumes:
@@ -52,6 +54,38 @@ services:
           cpus: '0.25'
           memory: 512M
 
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Web console for the server above (rcon-web-admin): http://<host>:4326
+  rcon:
+    # Pinned by digest: upstream only publishes ':latest' (last built 2024-04-28).
+    image: itzg/rcon@sha256:c9521f333bf9eaedf2db0acd750e67be88eaaa9c5e9026385bd875dc18a49110
+    container_name: minecraft-rcon
+    restart: unless-stopped
+    depends_on:
+      - minecraft
+    ports:
+      # Loopback by default because this host has a public IP. Set MC_RCON_BIND
+      # to the Tailscale IP to reach it from other devices. 4327 is the
+      # websocket the web UI itself connects to — both ports must be reachable.
+      - "${MC_RCON_BIND:-127.0.0.1}:4326:4326"
+      - "${MC_RCON_BIND:-127.0.0.1}:4327:4327"
+    environment:
+      RWA_USERNAME: ${MC_RCON_ADMIN_USER:-admin}
+      RWA_PASSWORD: ${MC_RCON_ADMIN_PASSWORD:?set MC_RCON_ADMIN_PASSWORD}
+      RWA_ADMIN: "TRUE"
+      RWA_RCON_HOST: minecraft
+      RWA_RCON_PASSWORD: ${MC_RCON_PASSWORD:?set MC_RCON_PASSWORD}
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
     logging:
       driver: "json-file"
       options:
